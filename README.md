@@ -1,6 +1,6 @@
 # 🎄 Jingle Brains
 
-A Christmas quest through **math and science for grades K–12**, made as a family gift.
+A Nutcracker Christmas quest through **math and science for grades K–12**, made as a family gift.
 
 ![Jingle Brains](share.png)
 
@@ -11,8 +11,9 @@ A Christmas quest through **math and science for grades K–12**, made as a fami
 - **Science**: Life, Earth & Space and Physical Science, then Biology, Chemistry and Physics in high school
 - **Brain Gauge**: an adaptive test that estimates the grade level a player is working at
 - **Story Time**: a 12-chapter Christmas story per world, unlocked one chapter per session
-- **Santa Tracker** with a live world map on Christmas Eve
-- 🎵 Christmas music: Jingle Bells, Deck the Halls, We Wish You a Merry Christmas and Silent Night, played live by the browser (no audio files)
+- **Santa Tracker** with a live world map on Christmas Eve, video-style play/pause/replay, and a fun fact for every one of its 33 stops
+- 🎵 Christmas music played live by the browser (no audio files): Jingle Bells, Tchaikovsky's *Dance of the Sugar Plum Fairy* (from Noctave's CC0 1.0 edition of the score), Deck the Halls, We Wish You a Merry Christmas and Silent Night
+- 🩰 Nutcracker theme: stage curtains, marching nutcracker soldiers, the Sugar Plum Fairy and the Mouse King
 - Read-aloud, multiple choice or typed answers, and progress saved per player
 
 ## Play
