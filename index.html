@@ -3403,8 +3403,21 @@ document.querySelectorAll("#ansSeg button").forEach(b => b.onclick = () => { P.a
 $("readOn").onchange = () => { P.read = $("readOn").checked; save(); if (P.read) speakText("I will read the questions to you."); };
 $("timerOn").onchange = () => { P.timer = $("timerOn").checked; save(); };
 $("soundBtn").onclick = $("sfx2").onclick = () => { DB.sound = !DB.sound; save(); if (DB.sound) musicStart(); else musicStop(); $("soundBtn").textContent = $("sfx2").textContent = DB.sound ? "🔊 Sound" : "🔇 Muted"; if (B || P) $("sfx2").textContent = DB.sound ? "🔊" : "🔇"; };
-document.addEventListener("pointerdown", e => { if (!DB.sound) return; try { ac(); if (AC.state === "suspended") AC.resume(); } catch (e) {} if (!MUSIC.on && DB.music !== false && !document.hidden && !(e.target.closest && e.target.closest("#musicBtn"))) setTimeout(musicStart, 50); }, { passive: true });
-$("musicBtn").onclick = e => { e.stopPropagation(); DB.music = DB.music === false; save(); if (DB.music) { if (!DB.sound) { DB.sound = true; save(); $("soundBtn").textContent = "🔊 Sound"; } musicStart(); toast(`🎵 ${SONGS[MUSIC.song].name}`); } else musicStop(); musicLabel(); };
+// Unlock sound on the first real tap/click/key. Phones only allow audio after the finger LIFTS (touchend/click), so listen to all of them.
+let iosKeep = null;
+function audioUnlock(e) {
+  if (!DB.sound) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (x) {} // iPhone: play even when the silent switch is on
+  try { ac(); if (AC.state !== "running") AC.resume(); } catch (x) {}
+  if (!iosKeep && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) && "ontouchend" in document) { try { // older iPhones: a silent looping <audio> also keeps Web Audio playing with the silent switch on
+      const n = 4410, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, t) => [...t].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)));
+      w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+      iosKeep = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" }))); iosKeep.loop = true; iosKeep.setAttribute("playsinline", ""); const pr = iosKeep.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (x) {} }
+  if (!MUSIC.on && DB.music !== false && !document.hidden && !(e && e.target && e.target.closest && e.target.closest("#musicBtn"))) setTimeout(musicStart, 30);
+}
+["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(t => document.addEventListener(t, audioUnlock, { passive: true }));
+$("musicBtn").onclick = e => { e.stopPropagation(); DB.music = !MUSIC.on; save(); audioUnlock(); if (DB.music) { if (!DB.sound) { DB.sound = true; save(); $("soundBtn").textContent = "🔊 Sound"; } musicStart(); toast(`🎵 ${SONGS[MUSIC.song].name}`); } else musicStop(); musicLabel(); };
+if (DB.musicFix !== 1) { DB.musicFix = 1; DB.music = true; save(); } // undo "Music off" saved by an older version's button bug
 musicLabel();
 document.querySelectorAll("#keypad .key").forEach(b => b.addEventListener("click", () => {
   if (!B || B.locked) return; const k = b.dataset.k, inp = $("answer");
