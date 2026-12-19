@@ -448,7 +448,32 @@
   @keyframes trPulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.9);opacity:0}}
   .trHud{display:flex;justify-content:center;gap:6px 16px;flex-wrap:wrap;font:700 .74rem var(--mono);color:#7dd3fc;margin:6px 0 2px;letter-spacing:.02em}
   @media (max-width:560px){ .trHud{font-size:.66rem;gap:2px 10px} }
-  .trStats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+  .trHit{fill:transparent;cursor:pointer}
+  .trStop.sel{stroke:#22c55e;stroke-width:3.5}
+  .trCtl{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .trB{flex:none;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);border-radius:10px;height:38px;min-width:38px;padding:0 10px;font:800 .9rem var(--font);cursor:pointer}
+  .trB.big{background:linear-gradient(135deg,#16a34a,#dc2626);border:0;color:#fff;font-size:1.05rem;width:46px;height:46px;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+  .trB.live{background:#dc2626;border-color:#dc2626;color:#fff;font-size:.75rem;letter-spacing:.06em;box-shadow:0 3px 10px rgba(220,38,38,.4)} .trB.live.on{background:rgba(239,68,68,.15);border-color:#ef4444;color:#fecaca;box-shadow:none}
+  .trScrubW{position:relative;flex:1;min-width:0;height:30px;display:flex;align-items:center}
+  .trTicks{position:absolute;left:9px;right:9px;top:50%;height:12px;transform:translateY(-50%);pointer-events:none}
+  .trTicks i{position:absolute;top:0;width:2px;height:12px;margin-left:-1px;background:rgba(255,255,255,.35);border-radius:1px}
+  #trScrub{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:linear-gradient(90deg,#fbbf24 var(--p,0%),rgba(255,255,255,.18) var(--p,0%));outline:none;position:relative;cursor:pointer}
+  #trScrub::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #dc2626;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+  #trScrub::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #dc2626}
+  .trCtl2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;margin-top:6px;font-size:.8rem}
+  .trT{font:700 .8rem var(--mono);color:#7dd3fc}
+  .trSpd{color:var(--muted);font-weight:700} .trSpd button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:3px 9px;margin-left:4px;font:700 .75rem var(--font);cursor:pointer}
+  .trSpd button.on{background:#fbbf24;color:#1e293b;border-color:#fbbf24}
+  .trTip{margin-top:8px;font-size:.8rem;color:var(--muted);text-align:center}
+  .trInfo{margin-top:8px}
+  .trCard{position:relative;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:linear-gradient(180deg,#fffaf0,#fdf1d8);color:#3b2a1a;border:2px solid #e9c46a;animation:storyIn .45s cubic-bezier(.3,1.4,.5,1) both}
+  .trCard .tcE{font-size:2.6rem;font-family:var(--emoji);line-height:1}
+  .trCard .tcB b{font-size:1.1rem;color:#7f1d1d} .trCard small{display:block;font-size:.78rem;color:#7c5c3b;margin-top:2px}
+  .trCard p{margin:.5em 0;font-size:.95rem;line-height:1.45}
+  .trCard .tcBtns{display:flex;flex-wrap:wrap;gap:6px} .trCard .btn.ghost{color:#3b2a1a;border-color:#c9a66b}
+  .trCard .tcX{position:absolute;top:6px;right:8px;border:0;background:transparent;font-size:1rem;cursor:pointer;color:#7c5c3b}
+  @media (max-width:560px){ .trCtl{flex-wrap:wrap} .trScrubW{order:5;flex-basis:100%} .trB.live{margin-left:auto} }
+  .trStats{margin-top:10px!important;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
   .trStat{background:rgba(0,0,0,.2);border-radius:10px;padding:6px 8px;text-align:center}
   .trStat .l{font-size:.66rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.06em}
   .trStat .v{font-weight:900;font-size:.95rem}
@@ -537,8 +562,16 @@
       <div class="trH"><b>🎅 Santa Tracker</b><span class="live" id="trLive">● LIVE</span></div>
       <div class="trStatus" id="trStatus"></div>
       <div class="trMap"><svg id="trSvg" role="img" aria-label="World map showing Santa's route"></svg></div><div class="trHud" id="trHud"></div>
+      <div class="trCtl">
+        <button class="trB big" id="trPlay" aria-label="Play">▶</button><button class="trB" id="trRestart" aria-label="Start from the beginning" title="Start from the beginning">⏮</button>
+        <div class="trScrubW"><div class="trTicks" id="trTicks"></div><input type="range" id="trScrub" min="0" max="1000" value="0" aria-label="Santa's flight timeline"></div>
+        <button class="trB live on" id="trLiveBtn">● LIVE</button>
+      </div>
+      <div class="trCtl2"><span class="trT" id="trTime"></span><span class="trSpd" id="trSpd">Speed: <button data-s="120">🐢 Slow</button><button data-s="30" class="on">▶ Normal</button><button data-s="10">🚀 Fast</button></span></div>
+
       <div class="trStats" id="trStats"></div>
-      <div style="text-align:center;margin-top:10px"><button class="btn green sm" id="trDemo">▶ Watch a practice flight</button></div>
+<div class="trTip">👆 Tap any dot on the map to learn about that place!</div>
+      <div class="trInfo hidden" id="trInfo"></div>
     </div>
     <div class="embedtip hidden" id="embedTip"><span id="embedTipTxt"></span><button id="embedTipX" aria-label="Dismiss tip">✕</button></div>
     <div class="embedtip hidden" id="saveWarn"></div>
@@ -2685,11 +2718,14 @@ function trackerBuild() {
     <text x="${yx[0].toFixed(1)}" y="${(mapXY(home * 15, -50)[1]).toFixed(1)}" class="trYouT" id="trYouT">YOUR TIME ZONE</text>
     <path d="${routeD(null)}" class="trRouteAll"/>
     <path id="trRouteDone" class="trRouteDone" filter="url(#trGlow)"/>
-    <g id="trStops">${ROUTE.map((r, i) => { const [x, y] = mapXY(r[4], r[3]); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" class="trStop" data-i="${i}"><title>${r[2]} ${r[1]}</title></circle>`; }).join("")}</g>
+    <g id="trStops">${ROUTE.map((r, i) => { const [x, y] = mapXY(r[4], r[3]); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" class="trStop" data-i="${i}"><title>${r[2]} ${r[1]}</title></circle><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" class="trHit" data-i="${i}"><title>${r[2]} ${r[1]}</title></circle>`; }).join("")}</g>
     <g class="trPole" transform="translate(${px.toFixed(1)} ${py.toFixed(1)})"><text class="trEmo" y="2" font-size="20">🎄</text><text class="trPoleT" x="14" y="6">NORTH POLE</text></g>
     <g id="trNext" class="trPill"><rect rx="9" height="18"/><text x="8" y="13"></text></g>
     <g id="trSantaG"><g id="trSantaIn"><circle r="20" class="trPulse"/><circle r="15" class="trHalo"/><text class="trEmo" y="1" font-size="20">🎅</text></g></g>`;
   $("trSantaG").style.cursor = "pointer"; $("trSantaG").addEventListener("click", e => { [1568, 1318, 1046].forEach((f, i) => bell(f, i * .15)); emojiBurst(e.clientX, e.clientY, ["🎁", "⭐", "🦌", "🍪", "❄️", "💖", "🎄"], 10); const st = $("trStatus"), old = st.innerHTML; st.innerHTML = `🎅 <b>Ho ho ho!</b> ${pick(["Have you been good this year?", "Keep practicing your math!", "Don't forget the cookies! 🍪", "Rudolph says hi! 🦌"])}`; setTimeout(() => { if (st.innerHTML.includes("Ho ho ho")) st.innerHTML = old; }, 2500); });
+  $("trStops").addEventListener("click", e => { if (!e.target.closest("[data-i]")) return; // pick the stop nearest the tap (some stops are very close together)
+    const svg = $("trSvg"), m = svg.getScreenCTM(); let best = 0, bd = 1e9; if (!m) return; const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    ROUTE.forEach((r, i) => { const [x, y] = mapXY(r[4], r[3]), d = Math.hypot(x - q.x, y - q.y); if (d < bd) { bd = d; best = i; } }); trStopInfo(best); });
   const fixT = $("trYouT"); if (yx[0] > 880) fixT.setAttribute("text-anchor", "end"); else if (yx[0] < 120) fixT.setAttribute("text-anchor", "start");
 }
 function fmtLL(lon, lat) { lon = ((lon + 540) % 360) - 180; return `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? "N" : "S"} ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? "E" : "W"}`; }
@@ -2697,7 +2733,7 @@ function trackerRender(now, demo) {
   trackerBuild();
   const y = new Date(now).getFullYear(), [t0, t1] = flightWindow(y), home = -new Date().getTimezoneOffset() / 60;
   const st = $("trStatus"), stats = $("trStats"), live = $("trLive"), svg = $("trSvg");
-  live.textContent = demo ? "▶ PRACTICE FLIGHT" : "● LIVE"; live.classList.toggle("off", false);
+  if (!demo) { live.textContent = "● LIVE"; live.classList.toggle("off", false); }
   const k = 1000 / Math.max(200, svg.clientWidth || 700), mk = Math.min(2.6, Math.max(.9, k * .85)); // keep markers the same size on any screen
   $("trNight").setAttribute("d", nightD(now));
   let sPos = null; const placeSanta = pos => { const [x, yy] = mapXY(pos[0], pos[1]); sPos = [x, yy]; $("trSantaG").setAttribute("transform", `translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${mk.toFixed(2)})`); };
@@ -2707,7 +2743,8 @@ function trackerRender(now, demo) {
     g.querySelector("rect").setAttribute("width", w);
     let ty = yy + (stop[3] < -20 ? -30 * s : 9 * s); if (sPos && Math.hypot(sPos[0] - x, sPos[1] - yy) < 34 * mk) ty = sPos[1] > yy ? yy - 26 * mk - 18 * s : yy + 26 * mk; // keep the label clear of Santa
     g.setAttribute("transform", `translate(${Math.max(4, Math.min(1000 - w * s - 4, left)).toFixed(1)} ${Math.max(2, ty).toFixed(1)}) scale(${s.toFixed(2)})`); };
-  const marks = done => document.querySelectorAll(".trStop").forEach(c => { const i = +c.dataset.i; c.classList.toggle("done", done(i)); c.classList.remove("next"); c.setAttribute("r", (3.2 * mk).toFixed(1)); });
+  document.querySelectorAll(".trHit").forEach(c => c.setAttribute("r", (11 * mk).toFixed(1)));
+  const marks = done => document.querySelectorAll(".trStop").forEach(c => { const i = +c.dataset.i; c.classList.toggle("done", done(i)); c.classList.remove("next"); c.classList.toggle("sel", i === TR.sel); c.setAttribute("r", (3.2 * mk).toFixed(1)); });
   document.querySelectorAll(".trPole,.trYouT").forEach(e => e.style.fontSize = "");
   const myArrival = Date.UTC(y, 11, 25) - home * 3600000; // your local midnight
   if (now < t0 && new Date(now).getMonth() >= 10) {
@@ -2743,17 +2780,97 @@ function trackerRender(now, demo) {
   const pl = document.querySelector(".trPole"); if (pl) pl.setAttribute("transform", (() => { const [x, yy] = mapXY(...POLE); return `translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${(mk * .8).toFixed(2)})`; })());
   const yt = $("trYouT"); if (yt) yt.style.fontSize = (9 * mk).toFixed(1) + "px";
 }
-function trackerStart() { trackerStop(); trackerRender(Date.now(), false); TR.timer = setInterval(() => { if (!TR.demo) trackerRender(Date.now(), false); }, 1000); }
-function trackerStop() { clearInterval(TR.timer); TR.timer = null; if (TR.demo) { cancelAnimationFrame(TR.demo.raf); TR.demo = null; $("trDemo").disabled = false; } }
-function trackerDemo() {
-  if (TR.demo) return; const y = new Date().getFullYear(), [t0, t1] = flightWindow(y), dur = 30000, start = performance.now(); let lastStop = -1;
-  $("trDemo").disabled = true; [784, 988, 1175].forEach((f, i) => bell(f, i * .12));
-  TR.demo = { raf: 0 };
-  const step = now => { if (!TR.demo) return; const k = Math.min(1, (now - start) / dur), sim = t0 + k * (t1 - t0) - (k >= 1 ? 1000 : 0);
-    trackerRender(Math.max(t0 + 1, sim), true);
-    const stop = ROUTE.filter(r => r[0] >= 14 - (sim - t0) / 3600000).length; if (stop !== lastStop) { lastStop = stop; bell(pick([1046, 1175, 1318, 1568])); }
-    if (k < 1) TR.demo.raf = requestAnimationFrame(step); else { TR.demo = null; $("trDemo").disabled = false; sfx.jingle(); setTimeout(() => { if (!TR.demo && TR.timer) trackerRender(Date.now(), false); }, 2500); } };
-  TR.demo.raf = requestAnimationFrame(step);
+// Fun facts for each stop (same order as ROUTE)
+const STOP_FACTS = {
+  "Kiritimati": "One of the very first places on Earth to reach Christmas each year! It's also the world's largest coral atoll.",
+  "Nuku'alofa": "Tonga is a kingdom of about 170 islands. Families celebrate with church, singing and big feasts.",
+  "Suva": "In Fiji, many families cook a lovo for Christmas: a feast baked in an underground oven.",
+  "Auckland": "Christmas is in SUMMER here! The red-flowered pōhutukawa tree is called the New Zealand Christmas tree.",
+  "Sydney": "Christmas in Australia is hot! Thousands of people spend Christmas Day at Bondi Beach, and Santa sometimes arrives on a surfboard.",
+  "Port Moresby": "Papua New Guinea has over 800 languages, more than any other country in the world!",
+  "Tokyo": "A favorite Christmas treat in Japan is strawberry shortcake, and the city sparkles with light shows.",
+  "Seoul": "Christmas is a public holiday in South Korea, and Seoul's streets glow with tunnels of lights.",
+  "Beijing": "In China, people give apples on Christmas Eve, because the word for apple sounds like the word for \"peace\".",
+  "Hong Kong": "Hong Kong's skyscrapers light up for the holidays and reflect across Victoria Harbour.",
+  "Bangkok": "Bangkok's full ceremonial name in Thai has 168 letters, one of the longest city names in the world!",
+  "New Delhi": "In India, some families decorate mango or banana trees instead of pine trees for Christmas.",
+  "Dubai": "Dubai has the tallest building in the world, the Burj Khalifa, at 2,717 feet tall!",
+  "Tehran": "Tehran sits below the snowy Alborz Mountains, with ski slopes close to the city. Around December 21, Iranians celebrate Yalda Night, the longest night of the year, with pomegranates, watermelon and poetry.",
+  "Nairobi": "Nairobi has a national park right next to the city, where giraffes and lions live with skyscrapers in the background!",
+  "Cairo": "Cairo is near the Great Pyramids of Giza, built over 4,500 years ago. Egypt's Coptic Christians celebrate Christmas on January 7.",
+  "Athens": "In Greece, kids sing carols called kalanda door to door, and seaside towns decorate boats with lights.",
+  "Rome": "In Italy, a kind witch called La Befana brings treats on January 6, and many homes set up a nativity scene called a presepe.",
+  "Paris": "The French Christmas dessert is a bûche de Noël, a cake shaped like a log!",
+  "London": "The first Christmas cards were sent in England in 1843. Every year, Norway gives London a giant tree for Trafalgar Square.",
+  "Azores": "These volcanic islands sit in the middle of the Atlantic Ocean, and whales and dolphins swim nearby all year.",
+  "Rio de Janeiro": "Rio has floated a giant Christmas tree on the Rodrigo de Freitas Lagoon, one of the biggest floating trees in the world!",
+  "Buenos Aires": "It's summer at Christmas in Argentina! Families stay up until midnight on Christmas Eve to make a toast and open presents.",
+  "San Juan": "Puerto Rico has one of the longest Christmas seasons anywhere, with parrandas (surprise carol parties) that last into January!",
+  "New York": "The Rockefeller Center Christmas tree shines with about 50,000 lights, and people ice skate right below it.",
+  "Morgantown": "Home of West Virginia University and the Mountaineers! Its little PRT cars zip along tracks between campuses like a theme-park ride.",
+  "Bridgeport": "Bridgeport is in the hills of north-central West Virginia. West Virginia is called the Mountain State because almost all of it is in the Appalachian Mountains!",
+  "Chicago": "Chicago's Christkindlmarket is a German-style Christmas market with ornaments, pretzels and hot cocoa.",
+  "Mexico City": "In Mexico, families celebrate Las Posadas for nine nights before Christmas, with candles, songs and piñatas!",
+  "Denver": "Denver is called the Mile High City because it sits one mile (5,280 feet) above sea level.",
+  "San Francisco": "The Golden Gate Bridge is 1.7 miles long, and its famous color is called International Orange.",
+  "Anchorage": "In December the Sun is up for only about 5½ hours a day in Anchorage, which makes it great for seeing the northern lights!",
+  "Honolulu": "In Hawaiian, Merry Christmas is \"Mele Kalikimaka\", and Santa sometimes arrives by outrigger canoe!"
+};
+/* ---- video-style player: live, play/pause, scrub, speed ---- */
+Object.assign(TR, { mode: "live", playing: false, sim: 0, dur: 30000, raf: 0, last: 0, lastStop: -1, sel: -1, stopAt: 0 });
+const trWin = () => flightWindow(new Date().getFullYear());
+const trArrive = i => trWin()[0] + (14 - ROUTE[i][0]) * 3600000;
+const trClock = t => new Date(t).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+function trSync() {
+  const [t0, t1] = trWin(), live = TR.mode === "live", t = live ? Date.now() : TR.sim, k = Math.max(0, Math.min(1, (t - t0) / (t1 - t0)));
+  $("trPlay").textContent = TR.playing ? "❚❚" : "▶"; $("trPlay").setAttribute("aria-label", TR.playing ? "Pause" : "Play");
+  $("trScrub").value = Math.round(k * 1000); $("trScrub").style.setProperty("--p", (k * 100).toFixed(1) + "%");
+  $("trTime").textContent = (live ? "Now · " : "") + trClock(t) + " your time";
+  $("trLiveBtn").classList.toggle("on", live); $("trLiveBtn").textContent = live ? "● LIVE" : "● Back to LIVE";
+  const L = $("trLive"); L.textContent = live ? "● LIVE" : TR.playing ? "▶ REPLAY" : "⏸ PAUSED"; L.classList.toggle("off", !live);
+}
+function trShow(t) { TR.sim = t; trackerRender(t, true); trSync(); }
+function trLoop(now) {
+  if (!TR.playing) return; const [t0, t1] = trWin(), dt = Math.min(100, now - (TR.last || now)); TR.last = now;
+  TR.sim = Math.min(t1, TR.sim + dt * (t1 - t0) / TR.dur);
+  const stop = ROUTE.filter(r => r[0] >= 14 - (TR.sim - t0) / 3600000).length; if (stop !== TR.lastStop && TR.lastStop >= 0) bell(pick([1046, 1175, 1318, 1568])); TR.lastStop = stop;
+  if (TR.stopAt && TR.sim >= TR.stopAt) { TR.sim = TR.stopAt; TR.stopAt = 0; trShow(TR.sim); trPause(); [1318, 1568, 2093].forEach((f, i) => bell(f, i * .12)); return; }
+  const ended = TR.sim >= t1; trShow(ended ? t1 - 1 : TR.sim);
+  if (ended) { TR.playing = false; trSync(); sfx.jingle(); return; }
+  TR.raf = requestAnimationFrame(trLoop);
+}
+function trPlay() {
+  const [t0, t1] = trWin();
+  if (TR.mode === "live") { TR.mode = "replay"; const n = Date.now(); TR.sim = n > t0 && n < t1 ? n : t0; }
+  if (TR.sim >= t1 - 2000 || TR.sim < t0) TR.sim = t0 + 1;
+  if (TR.playing) return; TR.playing = true; TR.last = 0; TR.lastStop = -1; [784, 988, 1175].forEach((f, i) => bell(f, i * .1));
+  cancelAnimationFrame(TR.raf); TR.raf = requestAnimationFrame(trLoop); trSync();
+}
+function trSpeed(sec) { TR.dur = sec * 1000; document.querySelectorAll("#trSpd button").forEach(x => x.classList.toggle("on", +x.dataset.s === sec)); }
+function trPause() { TR.playing = false; cancelAnimationFrame(TR.raf); trSync(); }
+function trGoLive() { TR.stopAt = 0; trPause(); TR.mode = "live"; trackerRender(Date.now(), false); trSync(); }
+function trackerStart() { trackerStop(); TR.mode = "live"; trackerRender(Date.now(), false); trSync(); TR.timer = setInterval(() => { if (TR.mode === "live") { trackerRender(Date.now(), false); trSync(); } }, 1000); }
+function trackerStop() { clearInterval(TR.timer); TR.timer = null; trPause(); }
+function trackerDemo() { trPause(); TR.mode = "replay"; TR.sim = trWin()[0] + 1; trPlay(); }
+function trStopInfo(i) {
+  const r = ROUTE[i], key = r[1].split(",")[0], box = $("trInfo"), when = trArrive(i);
+  TR.sel = i; document.querySelectorAll(".trStop").forEach(c => c.classList.toggle("sel", +c.dataset.i === i));
+  box.innerHTML = `<div class="trCard"><span class="tcE">${r[2]}</span><div class="tcB"><b>${escapeHTML(r[1])}</b><small>Stop ${i + 1} of ${ROUTE.length} · Santa arrives around midnight there, that's <b>${trClock(when)}</b> your time</small>
+    <p>${escapeHTML(STOP_FACTS[key] || "")}</p><div class="tcBtns"><button class="btn green sm" id="tcGo">⏩ Watch Santa arrive here</button>${i > 0 ? `<button class="btn ghost sm" id="tcPrev">◀ Previous stop</button>` : ""}${i < ROUTE.length - 1 ? `<button class="btn ghost sm" id="tcNext">Next stop ▶</button>` : ""}</div></div>
+    <button class="tcX" id="tcX" aria-label="Close">✕</button></div>`;
+  box.classList.remove("hidden"); bell(1318); bell(1568, .1);
+  $("tcGo").onclick = () => { trPause(); TR.mode = "replay"; TR.sim = Math.max(trWin()[0] + 1, when - 30 * 60000); TR.stopAt = when + 20000; trSpeed(120); trShow(TR.sim); trPlay(); };
+  if ($("tcPrev")) $("tcPrev").onclick = () => trStopInfo(i - 1);
+  if ($("tcNext")) $("tcNext").onclick = () => trStopInfo(i + 1);
+  $("tcX").onclick = () => { box.classList.add("hidden"); TR.sel = -1; document.querySelectorAll(".trStop.sel").forEach(c => c.classList.remove("sel")); };
+}
+function trWireControls() {
+  $("trPlay").onclick = () => (TR.playing ? trPause() : trPlay());
+  $("trRestart").onclick = () => { const p = TR.playing; trPause(); TR.mode = "replay"; trShow(trWin()[0] + 1); if (p) trPlay(); };
+  $("trLiveBtn").onclick = trGoLive;
+  const sc = $("trScrub"); sc.oninput = () => { TR.stopAt = 0; const [t0, t1] = trWin(); if (TR.mode === "live") TR.mode = "replay"; trShow(t0 + 1 + (t1 - t0 - 2) * sc.value / 1000); };
+  document.querySelectorAll("#trSpd button").forEach(b => b.onclick = () => { trSpeed(+b.dataset.s); sfx.ui(); });
+  $("trTicks").innerHTML = ROUTE.map(r => `<i style="left:${((14 - r[0]) / 24 * 100).toFixed(2)}%"></i>`).join("");
 }
 
 /* ===================== WHO'S PLAYING ===================== */
@@ -3267,7 +3384,7 @@ window.addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(on
 
 /* ===================== start ===================== */
 initSnow();
-SC = new Scene($("scene"), false); HG = new Scene($("heroCv"), true); INTRO = new IntroScene($("introCv")); $("trDemo").onclick = trackerDemo;
+SC = new Scene($("scene"), false); HG = new Scene($("heroCv"), true); INTRO = new IntroScene($("introCv")); trWireControls();
 $("intro").addEventListener("pointerdown", e => { const r = $("introCv").getBoundingClientRect(); INTRO.tap(e.clientX - r.left, e.clientY - r.top); });
 if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => es.forEach(e => { (e.target.id === "vp" ? SC : HG).offscreen = !e.isIntersecting; })); io.observe($("vp")); io.observe($("heroCv").parentElement); new IntersectionObserver(es => es.forEach(e => { INTRO.offscreen = !e.isIntersecting; })).observe($("intro")); }
 if (canFS) document.body.classList.add("canfs");
