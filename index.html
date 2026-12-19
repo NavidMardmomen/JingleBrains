@@ -508,7 +508,7 @@
   <div class="mast">
     <h1 class="logo" id="logo"><span class="j">Jingle</span> <span class="b">Brains</span></h1>
     <div class="tagline" id="tagline">A winter quest through math &amp; science · Grades K–12</div>
-    <div class="mtools"><button class="tbtn fsbtn" aria-label="Full screen">⛶ Full screen</button><button class="tbtn" id="soundBtn" aria-label="Toggle sound">🔊 Sound</button></div>
+    <div class="mtools"><button class="tbtn fsbtn" aria-label="Full screen">⛶ Full screen</button><button class="tbtn" id="musicBtn" aria-label="Toggle Christmas music">🎵 Music</button><button class="tbtn" id="soundBtn" aria-label="Toggle sound">🔊 Sound</button></div>
   </div>
 
   <!-- WHO'S PLAYING -->
@@ -2066,6 +2066,7 @@ const SCREENS = ["who", "home", "map", "battle", "results", "shop"];
 function show(id) {
   SCREENS.forEach(s => $(s).classList.toggle("hidden", s !== id));
   document.body.classList.toggle("inbattle", id === "battle"); window.scrollTo(0, 0);
+  MUSIC.base = id === "battle" ? .5 : 1;
   if (SC) { if (id === "battle") SC.start(); else SC.stop(); }
   if (HG) { if (id === "home") { HG.resize(); HG.start(); } else HG.stop(); }
   if (typeof INTRO !== "undefined" && INTRO) { if (id === "who") { INTRO.resize(); INTRO.start(); } else INTRO.stop(); }
@@ -2103,6 +2104,71 @@ const sfx = {
   coin: () => { tone(1320, .07, "square", .025); tone(1760, .1, "square", .025, .07); },
   start: t => (t === 3 ? (tone(110, 1, "sawtooth", .035, 0, 880), noise(.9, .05, .1, 2000)) : [523, 659, 784].forEach((f, i) => bell(f, i * .12)))
 };
+
+/* ===================== Christmas music (public-domain carols, played by the browser) ===================== */
+// Each song: tempo (seconds per beat), melody "Note/beats …", bass roots per bar, beats per bar.
+const SONGS = [
+  { name: "Jingle Bells", spb: .3, bpb: 4, sleigh: true,
+    mel: "E5/1 E5/1 E5/2 E5/1 E5/1 E5/2 E5/1 G5/1 C5/1.5 D5/.5 E5/4 F5/1 F5/1 F5/1.5 F5/.5 F5/1 E5/1 E5/1 E5/.5 E5/.5 E5/1 D5/1 D5/1 E5/1 D5/2 G5/2 " +
+         "E5/1 E5/1 E5/2 E5/1 E5/1 E5/2 E5/1 G5/1 C5/1.5 D5/.5 E5/4 F5/1 F5/1 F5/1.5 F5/.5 F5/1 E5/1 E5/1 E5/.5 E5/.5 G5/1 G5/1 F5/1 D5/1 C5/4",
+    bass: "C C C C F C D G C C C C F C G C" },
+  { name: "Deck the Halls", spb: .27, bpb: 4,
+    mel: "G5/1.5 F5/.5 E5/1 D5/1 C5/1 D5/1 E5/1 C5/1 D5/.5 E5/.5 F5/.5 D5/.5 E5/1.5 D5/.5 C5/1 B4/1 C5/2 " +
+         "G5/1.5 F5/.5 E5/1 D5/1 C5/1 D5/1 E5/1 C5/1 D5/.5 E5/.5 F5/.5 D5/.5 E5/1.5 D5/.5 C5/1 B4/1 C5/2 " +
+         "D5/1.5 E5/.5 F5/1 D5/1 E5/1.5 F5/.5 G5/1 D5/1 E5/.5 F#5/.5 G5/1 A5/.5 B5/.5 C6/1 B5/1 A5/1 G5/2 " +
+         "G5/1.5 F5/.5 E5/1 D5/1 C5/1 D5/1 E5/1 C5/1 A5/.5 A5/.5 A5/.5 A5/.5 G5/1.5 F5/.5 E5/1 D5/1 C5/2",
+    bass: "C C G C C C G C G C D G C C F C" },
+  { name: "We Wish You a Merry Christmas", spb: .32, bpb: 3, pickup: 1,
+    mel: "D5/1 G5/1 G5/.5 A5/.5 G5/.5 F#5/.5 E5/1 C5/1 E5/1 A5/1 A5/.5 B5/.5 A5/.5 G5/.5 F#5/1 D5/1 D5/1 B5/1 B5/.5 C6/.5 B5/.5 A5/.5 G5/1 E5/1 D5/.5 D5/.5 E5/1 A5/1 F#5/1 G5/2 " +
+         "D5/1 G5/1 G5/1 G5/1 F#5/2 F#5/1 G5/1 F#5/1 E5/1 D5/2 A5/1 B5/1 A5/.5 A5/.5 G5/.5 G5/.5 D6/1 D5/1 D5/.5 D5/.5 E5/1 A5/1 F#5/1 G5/3",
+    bass: "D G C D D B C D G G D G D G B D G" },
+  { name: "Silent Night", spb: .36, bpb: 6, soft: true,
+    mel: "G4/1.5 A4/.5 G4/1 E4/3 G4/1.5 A4/.5 G4/1 E4/3 D5/2 D5/1 B4/3 C5/2 C5/1 G4/3 A4/2 A4/1 C5/1.5 B4/.5 A4/1 G4/1.5 A4/.5 G4/1 E4/3 " +
+         "A4/2 A4/1 C5/1.5 B4/.5 A4/1 G4/1.5 A4/.5 G4/1 E4/3 D5/2 D5/1 F5/1.5 D5/.5 B4/1 C5/3 E5/3 C5/1 G4/1 E4/1 G4/1.5 F4/.5 D4/1 C4/6",
+    bass: "C C G C F C F C G C G C" }
+];
+const NOTE_I = { C: 0, "C#": 1, D: 2, "D#": 3, E: 4, F: 5, "F#": 6, G: 7, "G#": 8, A: 9, "A#": 10, B: 11 };
+const noteHz = n => { const m = /^([A-G]#?)(\d)$/.exec(n); return m ? 440 * Math.pow(2, (NOTE_I[m[1]] + 12 * (+m[2] + 1) - 69) / 12) : 0; };
+const MUSIC = { on: false, timer: null, song: 0, idx: 0, t: 0, out: null, level: 1, base: 1, parsed: null };
+function musicParse(s) { return s.mel.trim().split(/\s+/).map(x => { const [n, b] = x.split("/"); return [n === "R" ? 0 : noteHz(n), +b]; }); }
+function musicNote(f, t, dur, soft) { const A = ac(), o = A.createOscillator(), o2 = A.createOscillator(), g = A.createGain(), g2 = A.createGain(), d = Math.min(1.6, Math.max(.35, dur * 1.6));
+  o.type = soft ? "sine" : "triangle"; o.frequency.value = f; o2.type = "sine"; o2.frequency.value = f * (soft ? 2 : 3.01);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(soft ? .11 : .13, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  g2.gain.setValueAtTime(soft ? .02 : .035, t); g2.gain.exponentialRampToValueAtTime(.0001, t + d * .5);
+  o.connect(g); o2.connect(g2); g.connect(MUSIC.out); g2.connect(MUSIC.out); o.start(t); o2.start(t); o.stop(t + d + .05); o2.stop(t + d + .05); }
+function musicBass(f, t, dur) { const A = ac(), o = A.createOscillator(), g = A.createGain(); o.type = "sine"; o.frequency.value = f;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + dur * .95); o.connect(g); g.connect(MUSIC.out); o.start(t); o.stop(t + dur); }
+function musicShake(t) { const A = ac(), len = A.sampleRate * .08 | 0, buf = A.createBuffer(1, len, A.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; f.type = "highpass"; f.frequency.value = 6000; g.gain.value = .05; s.connect(f); f.connect(g); g.connect(MUSIC.out); s.start(t); }
+function musicSchedule() {
+  if (!MUSIC.on || !AC) return; const A = AC, ahead = A.currentTime + .4;
+  const want = MUSIC.base * (typeof canSpeak !== "undefined" && canSpeak && speechSynthesis.speaking ? .25 : 1); if (Math.abs(want - MUSIC.level) > .01) musicLevel(want);
+  while (MUSIC.t < ahead) {
+    const S = SONGS[MUSIC.song], mel = MUSIC.parsed;
+    if (MUSIC.idx >= mel.length) { MUSIC.song = (MUSIC.song + 1) % SONGS.length; MUSIC.parsed = musicParse(SONGS[MUSIC.song]); MUSIC.idx = 0; MUSIC.beat = 0; MUSIC.t += S.spb * 3; continue; }
+    const [f, b] = mel[MUSIC.idx], dur = b * S.spb, beat = MUSIC.beat || 0, pick = S.pickup || 0;
+    if (f) musicNote(f, MUSIC.t, dur, S.soft);
+    // bass on each bar's downbeat (and halfway through long bars), sleigh bells on every beat
+    const roots = S.bass.split(" ");
+    for (let q = Math.ceil(beat - 1e-6); q < beat + b - 1e-6; q++) { const inBar = (q - pick + S.bpb * 4) % S.bpb, bar = Math.floor((q - pick) / S.bpb);
+      const tq = MUSIC.t + (q - beat) * S.spb;
+      if (bar >= 0 && bar < roots.length && (inBar === 0 || (S.bpb >= 4 && inBar === S.bpb / 2))) musicBass(noteHz(roots[bar].replace(/^([A-G]#?)$/, "$13")) / (inBar ? 1 : 2), tq, S.spb * (S.bpb >= 4 ? S.bpb / 2 : S.bpb));
+      if (S.sleigh && !LOWFX) musicShake(tq); }
+    MUSIC.beat = beat + b; MUSIC.t += dur; MUSIC.idx++;
+  }
+}
+function musicStart() {
+  if (MUSIC.on || DB.music === false || !DB.sound) return;
+  try { const A = ac(); if (A.state === "suspended") A.resume();
+    MUSIC.out = A.createGain(); MUSIC.out.gain.value = .0001; MUSIC.out.connect(A.destination); MUSIC.out.gain.exponentialRampToValueAtTime(.32 * MUSIC.level, A.currentTime + 1.5);
+    MUSIC.on = true; MUSIC.parsed = MUSIC.parsed || musicParse(SONGS[MUSIC.song]); MUSIC.t = A.currentTime + .2; MUSIC.beat = 0; MUSIC.idx = 0;
+    MUSIC.timer = setInterval(musicSchedule, 120); musicSchedule(); } catch (e) {}
+  musicLabel();
+}
+function musicStop() { if (!MUSIC.on) return; MUSIC.on = false; clearInterval(MUSIC.timer); const o = MUSIC.out; try { o.gain.cancelScheduledValues(AC.currentTime); o.gain.setValueAtTime(o.gain.value, AC.currentTime); o.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + .4); setTimeout(() => o.disconnect(), 600); } catch (e) {} musicLabel(); }
+function musicLevel(v) { MUSIC.level = v; if (MUSIC.on && MUSIC.out) try { MUSIC.out.gain.setTargetAtTime(.32 * v, AC.currentTime, .3); } catch (e) {} }
+function musicLabel() { const b = $("musicBtn"); if (b) { b.textContent = DB.music === false ? "🎵 Music off" : "🎵 Music"; b.classList.toggle("off", DB.music === false); b.title = MUSIC.on ? `Now playing: ${SONGS[MUSIC.song].name}` : "Christmas music"; } }
+document.addEventListener("visibilitychange", () => { if (document.hidden) musicStop(); });
 
 /* ===================== read aloud ===================== */
 const canSpeak = "speechSynthesis" in window;
@@ -3132,8 +3198,10 @@ $("abortBtn").onclick = () => { if (!B) return; B.over = true; endBattle("abort"
 document.querySelectorAll("#ansSeg button").forEach(b => b.onclick = () => { P.ansMode = b.dataset.m; save(); sfx.ui(); renderHome(); });
 $("readOn").onchange = () => { P.read = $("readOn").checked; save(); if (P.read) speakText("I will read the questions to you."); };
 $("timerOn").onchange = () => { P.timer = $("timerOn").checked; save(); };
-$("soundBtn").onclick = $("sfx2").onclick = () => { DB.sound = !DB.sound; save(); $("soundBtn").textContent = $("sfx2").textContent = DB.sound ? "🔊 Sound" : "🔇 Muted"; if (B || P) $("sfx2").textContent = DB.sound ? "🔊" : "🔇"; };
-document.addEventListener("pointerdown", () => { if (!DB.sound) return; try { ac(); if (AC.state === "suspended") AC.resume(); } catch (e) {} }, { passive: true });
+$("soundBtn").onclick = $("sfx2").onclick = () => { DB.sound = !DB.sound; save(); if (DB.sound) musicStart(); else musicStop(); $("soundBtn").textContent = $("sfx2").textContent = DB.sound ? "🔊 Sound" : "🔇 Muted"; if (B || P) $("sfx2").textContent = DB.sound ? "🔊" : "🔇"; };
+document.addEventListener("pointerdown", e => { if (!DB.sound) return; try { ac(); if (AC.state === "suspended") AC.resume(); } catch (e) {} if (!MUSIC.on && DB.music !== false && !document.hidden && !(e.target.closest && e.target.closest("#musicBtn"))) setTimeout(musicStart, 50); }, { passive: true });
+$("musicBtn").onclick = e => { e.stopPropagation(); DB.music = DB.music === false; save(); if (DB.music) { if (!DB.sound) { DB.sound = true; save(); $("soundBtn").textContent = "🔊 Sound"; } musicStart(); toast(`🎵 ${SONGS[MUSIC.song].name}`); } else musicStop(); musicLabel(); };
+musicLabel();
 document.querySelectorAll("#keypad .key").forEach(b => b.addEventListener("click", () => {
   if (!B || B.locked) return; const k = b.dataset.k, inp = $("answer");
   if (k === "go") return submit();

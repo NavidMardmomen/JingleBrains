@@ -12,6 +12,7 @@ A Christmas quest through **math and science for grades K–12**, made as a fami
 - **Brain Gauge**: an adaptive test that estimates the grade level a player is working at
 - **Story Time**: a 12-chapter Christmas story per world, unlocked one chapter per session
 - **Santa Tracker** with a live world map on Christmas Eve
+- 🎵 Christmas music: Jingle Bells, Deck the Halls, We Wish You a Merry Christmas and Silent Night, played live by the browser (no audio files)
 - Read-aloud, multiple choice or typed answers, and progress saved per player
 
 ## Play
